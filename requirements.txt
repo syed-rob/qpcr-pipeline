@@ -1,0 +1,6 @@
+pandas>=2.0
+numpy>=1.24
+matplotlib>=3.7
+xlrd<2.0        # legacy .xls exports from QuantStudio
+openpyxl>=3.1   # .xlsx exports
+pytest>=7.0

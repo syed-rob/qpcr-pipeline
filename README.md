@@ -2,6 +2,8 @@
 
 # qpcr-pipeline
 
+[![tests](https://github.com/syed-rob/qpcr-pipeline/actions/workflows/tests.yml/badge.svg)](https://github.com/syed-rob/qpcr-pipeline/actions/workflows/tests.yml)
+
 A small, tested Python pipeline for QuantStudio qPCR exports: parse the raw
 instrument workbook, run quality control, quantify, and produce figures.
 
@@ -141,8 +143,9 @@ wells share a colour and one legend entry. The palette is Okabe–Ito, which is 
 pytest
 ```
 
-42 tests. The expected values for the maths are worked out by hand from the
-definitions rather than copied from a previous run, so the tests catch a wrong
+42 tests, run by GitHub Actions on every push with Python 3.11 and 3.13. The
+expected values for the maths are worked out by hand from the definitions
+rather than copied from a previous run, so the tests catch a wrong
 implementation and not merely a changed one. For example, a reaction that
 doubles each cycle must give exactly 100% efficiency, a Ct one cycle later
 must give exactly half the relative abundance, and doubling the amplicon

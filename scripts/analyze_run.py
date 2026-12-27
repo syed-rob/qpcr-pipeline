@@ -22,6 +22,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from qpcr import plots, read_runs, run_qc, summarise_replicates  # noqa: E402
 
 
+def well_labels(results) -> dict[str, str]:
+    """Map each well position to "sample / target" for the plot legends."""
+    needed = ["Well Position", "Sample Name", "Target Name"]
+    if any(c not in results.columns for c in needed):
+        return {}
+    return {well: f"{sample} / {target}"
+            for well, sample, target in results[needed].itertuples(index=False)}
+
+
 def analyse(run, outdir: Path, show_plots: bool = True) -> int:
     """Print a report for one run and write its figures. Returns failure count."""
     print("=" * 72)
@@ -52,6 +61,16 @@ def analyse(run, outdir: Path, show_plots: bool = True) -> int:
         stem = "".join(c if c.isalnum() or c in "-_" else "_"
                        for c in run.name)[:60]
 
+        labels = well_labels(run.results)
+
+        if ("Well Position" in run.results.columns
+                and run.results["Well Position"].astype(str)
+                .str.fullmatch(r"[A-P]\d+").any()):
+            ax = plots.plate_map(run.results, flags)
+            ax.figure.savefig(outdir / f"{stem}_plate.png", dpi=200,
+                              bbox_inches="tight")
+            plt.close(ax.figure)
+
         if not run.amplification.empty:
             wells = (run.results["Well Position"].tolist()
                      if "Well Position" in run.results.columns else None)
@@ -62,19 +81,20 @@ def analyse(run, outdir: Path, show_plots: bool = True) -> int:
 
             fig, ax = plt.subplots(figsize=(7, 4.5))
             plots.amplification_curves(run.amplification, wells=wells,
-                                       threshold=threshold, ax=ax)
+                                       threshold=threshold, labels=labels,
+                                       ax=ax)
             fig.tight_layout()
             fig.savefig(outdir / f"{stem}_amplification.png", dpi=200)
             plt.close(fig)
 
         if not run.melt.empty:
             fig, ax = plt.subplots(figsize=(7, 4.5))
-            plots.melt_curves(run.melt, ax=ax)
+            plots.melt_curves(run.melt, labels=labels, ax=ax)
             fig.tight_layout()
             fig.savefig(outdir / f"{stem}_melt.png", dpi=200)
             plt.close(fig)
 
-        if not summary.empty:
+        if not summary.empty and summary["ct_mean"].notna().any():
             fig, ax = plt.subplots(figsize=(7, 4.0))
             plots.ct_by_sample(summary, ax=ax)
             fig.tight_layout()

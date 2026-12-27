@@ -19,9 +19,10 @@ from openpyxl import Workbook
 SEED = 0
 CYCLES = 40
 THRESHOLD = 0.2
+BACKGROUND = 0.001  # signal in a well with no amplification
 MELT_TM = 80.0
-SAMPLES = {"demo-1": 18.0, "demo-2": 21.0, "demo-3": 24.0}
-TARGETS = {"gene-A": 0.0, "gene-B": 3.0}
+SAMPLES = {"demo-1": 18.0, "demo-2": 22.0, "demo-3": 26.0}
+TARGETS = {"gene-A": 0.0, "gene-B": 2.0}
 REPLICATES = 3
 
 PREAMBLE = [
@@ -80,11 +81,11 @@ def write_sample(path: str | Path) -> Path:
     for w in wells:
         for cycle in range(1, CYCLES + 1):
             if w["ct"] is None:
-                rn = 0.001
+                rn = BACKGROUND
             else:
                 # Logistic growth, shifted so it crosses THRESHOLD at the Ct.
                 midpoint = w["ct"] + np.log(2.0 / THRESHOLD - 1) / np.log(2)
-                rn = 2.0 / (1 + 2.0 ** (midpoint - cycle))
+                rn = BACKGROUND + 2.0 / (1 + 2.0 ** (midpoint - cycle))
             curves.append([w["number"], w["position"], cycle, w["target"],
                            float(rn) + 1.0, float(rn)])
     add_sheet(book, "Amplification Data",

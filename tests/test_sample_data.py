@@ -30,7 +30,7 @@ def test_replicates_are_summarised(sample):
     row = summary[(summary["Sample Name"] == "demo-2")
                   & (summary["Target Name"] == "gene-A")].iloc[0]
     assert row["n_detected"] == 3
-    assert row["ct_mean"] == pytest.approx(21.0, abs=0.3)
+    assert row["ct_mean"] == pytest.approx(22.0, abs=0.3)
 
 
 def test_qc_finds_exactly_the_two_planted_faults(sample):

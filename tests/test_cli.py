@@ -84,3 +84,13 @@ def test_plate_map_marks_flagged_wells(sample):
     plots.plt.close(ax.figure)
     assert len(drawn) == 20
     assert drawn.count("–") == 2
+
+
+def test_export_without_a_results_table_exits_with_1(tmp_path):
+    path = tmp_path / "empty.xlsx"
+    pd.DataFrame([["Experiment Name", "empty"]]).to_excel(
+        path, sheet_name="Results", header=False, index=False)
+    result = run_cli(path, "--no-plots")
+    assert result.returncode == 1, result.stderr
+    assert "[FAIL] results: run" in result.stdout
+    assert "All checks passed" not in result.stdout

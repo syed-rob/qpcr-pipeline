@@ -127,3 +127,13 @@ class TestRunAll:
         )
         flags = run_all(df)
         assert [f.check for f in flags] == ["controls"]
+
+
+def test_empty_results_fail_instead_of_passing():
+    flags = run_all(pd.DataFrame())
+    assert [(f.level, f.check) for f in flags] == [("fail", "results")]
+
+
+def test_missing_ct_column_fails():
+    flags = run_all(pd.DataFrame({"Well Position": ["A1"]}))
+    assert [(f.level, f.check) for f in flags] == [("fail", "results")]

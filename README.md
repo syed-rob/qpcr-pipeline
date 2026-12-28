@@ -108,6 +108,7 @@ redraws them.
 
 | Check | Level | Raised when |
 |---|---|---|
+| `results` | fail | the export has no wells, or no Ct column, to check |
 | `replicate_sd` | fail | technical replicates disagree by more than 0.5 cycles |
 | `melt_peak` | fail | a well melts more than 1 °C from the run median, or shows a second peak |
 | `controls` | fail or warn | a no-template control amplifies before cycle 35 (fail), or the run has none (warn) |
@@ -143,7 +144,7 @@ wells share a colour and one legend entry. The palette is Okabe–Ito, which is 
 pytest
 ```
 
-42 tests, run by GitHub Actions on every push with Python 3.11 and 3.13. The
+45 tests, run by GitHub Actions on every push with Python 3.11 and 3.13. The
 expected values for the maths are worked out by hand from the definitions
 rather than copied from a previous run, so the tests catch a wrong
 implementation and not merely a changed one. For example, a reaction that
@@ -176,7 +177,7 @@ sample_data/
   make_sample.py   writes a made-up export with two planted faults
 docs/
   make_images.py   redraws every image in this README from made-up data
-tests/           42 pytest tests, including an end-to-end run on the made-up export
+tests/           45 pytest tests, including an end-to-end run on the made-up export
 ```
 
 ## Data

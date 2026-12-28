@@ -33,6 +33,21 @@ class Flag:
         return f"[{self.level.upper():4s}] {self.check}: {self.where} - {self.message}"
 
 
+def check_has_results(results: pd.DataFrame) -> list[Flag]:
+    """Fail a run that has no Ct values to check.
+
+    Every other check skips a column it cannot find, so without this one an
+    empty or unreadable export would pass quality control.
+    """
+    if results.empty:
+        return [Flag("fail", "results", "run",
+                     "no wells found in the Results sheet; nothing was checked")]
+    if "Ct" not in results.columns:
+        return [Flag("fail", "results", "run",
+                     "no Ct column found in the Results sheet")]
+    return []
+
+
 def check_amp_status(results: pd.DataFrame) -> list[Flag]:
     """Flag wells the instrument could not call as amplifying."""
     flags: list[Flag] = []
@@ -183,6 +198,7 @@ def check_sample_names(results: pd.DataFrame) -> list[Flag]:
 def run_all(results: pd.DataFrame, **thresholds) -> list[Flag]:
     """Run every check and return the flags, failures first."""
     flags: list[Flag] = []
+    flags += check_has_results(results)
     flags += check_sample_names(results)
     flags += check_amp_status(results)
     flags += check_cq_confidence(

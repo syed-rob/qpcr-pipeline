@@ -195,18 +195,22 @@ def check_sample_names(results: pd.DataFrame) -> list[Flag]:
     return flags
 
 
-def run_all(results: pd.DataFrame, **thresholds) -> list[Flag]:
-    """Run every check and return the flags, failures first."""
+def run_all(results: pd.DataFrame, *,
+            min_cq_confidence: float = MIN_CQ_CONFIDENCE,
+            max_replicate_sd: float = MAX_REPLICATE_SD,
+            max_tm_spread: float = MAX_TM_SPREAD,
+            ntc_min_ct: float = NTC_MIN_CT) -> list[Flag]:
+    """Run every check and return the flags, failures first.
+
+    The thresholds are named arguments, so a misspelled one is an error
+    instead of a check that quietly keeps its default.
+    """
     flags: list[Flag] = []
     flags += check_has_results(results)
     flags += check_sample_names(results)
     flags += check_amp_status(results)
-    flags += check_cq_confidence(
-        results, thresholds.get("min_cq_confidence", MIN_CQ_CONFIDENCE))
-    flags += check_replicate_spread(
-        results, thresholds.get("max_replicate_sd", MAX_REPLICATE_SD))
-    flags += check_melt_peaks(
-        results, thresholds.get("max_tm_spread", MAX_TM_SPREAD))
-    flags += check_controls(
-        results, thresholds.get("ntc_min_ct", NTC_MIN_CT))
+    flags += check_cq_confidence(results, min_cq_confidence)
+    flags += check_replicate_spread(results, max_replicate_sd)
+    flags += check_melt_peaks(results, max_tm_spread)
+    flags += check_controls(results, ntc_min_ct)
     return sorted(flags, key=lambda f: 0 if f.level == "fail" else 1)

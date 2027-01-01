@@ -117,6 +117,8 @@ redraws them.
 | `annotation` | warn | the plate still carries default `Sample 1` / `Target 1` names |
 
 Thresholds follow the usual MIQE guidance and can all be overridden.
+For example, `run_qc(run.results, max_replicate_sd=0.3)` is stricter about replicates.
+A misspelled threshold name raises an error.
 
 ## What it computes
 
@@ -144,7 +146,7 @@ wells share a colour and one legend entry. The palette is Okabe–Ito, which is 
 pytest
 ```
 
-45 tests, run by GitHub Actions on every push with Python 3.11 and 3.13. The
+50 tests, run by GitHub Actions on every push with Python 3.11 and 3.13. The
 expected values for the maths are worked out by hand from the definitions
 rather than copied from a previous run, so the tests catch a wrong
 implementation and not merely a changed one. For example, a reaction that
@@ -177,7 +179,7 @@ sample_data/
   make_sample.py   writes a made-up export with two planted faults
 docs/
   make_images.py   redraws every image in this README from made-up data
-tests/           45 pytest tests, including an end-to-end run on the made-up export
+tests/           50 pytest tests, including an end-to-end run on the made-up export
 ```
 
 ## Data

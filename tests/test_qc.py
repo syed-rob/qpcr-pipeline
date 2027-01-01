@@ -6,6 +6,7 @@ check, so a failure points at a single rule.
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from qpcr.qc import (
     check_amp_status,
@@ -127,6 +128,26 @@ class TestRunAll:
         )
         flags = run_all(df)
         assert [f.check for f in flags] == ["controls"]
+
+    @pytest.mark.parametrize("name, loose, check", [
+        ("min_cq_confidence", 0.1, "cq_confidence"),
+        ("max_replicate_sd", 50.0, "replicate_sd"),
+        ("max_tm_spread", 50.0, "melt_peak"),
+        ("ntc_min_ct", 5.0, "controls"),
+    ])
+    def test_each_threshold_can_be_overridden(self, name, loose, check):
+        df = plate(
+            Ct=[20.0, 25.0, 20.0],
+            Tm1=[80.0, 86.0, 80.0],
+            Task=["UNKNOWN", "UNKNOWN", "NTC"],
+            **{"Cq Conf": [0.5, 0.95, 0.95]},
+        )
+        assert check in {f.check for f in run_all(df)}
+        assert check not in {f.check for f in run_all(df, **{name: loose})}
+
+    def test_misspelled_threshold_is_an_error(self):
+        with pytest.raises(TypeError, match="max_replicate_std"):
+            run_all(plate(Ct=[20.0, 25.0]), max_replicate_std=9)
 
 
 def test_empty_results_fail_instead_of_passing():
